@@ -6,34 +6,158 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no"
     />
-    <meta name="theme-color" content="#0b1220" />
-    <title>Tauri Hello</title>
+    <meta name="theme-color" content="#071018" />
+    <title>电池信息</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <main class="app">
-      <header class="hero">
-        <div class="logo" aria-hidden="true">T</div>
-        <h1>Tauri Hello</h1>
-        <p class="tagline">Tauri v2 · Android 最小示例</p>
+      <header class="topbar">
+        <div class="topbar-text">
+          <p class="eyebrow">BATTERY INFO</p>
+          <h1>电池信息</h1>
+          <p class="device" id="device">正在读取设备信息…</p>
+        </div>
+        <button id="refresh" class="icon-btn" type="button" aria-label="刷新">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path
+              d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
       </header>
 
-      <section class="card">
-        <label class="label" for="name">你的名字</label>
-        <div class="row">
-          <input id="name" type="text" placeholder="例如：Android" autocomplete="off" />
-          <button id="greet" class="btn primary" type="button">调用 Rust</button>
+      <p id="banner" class="banner" hidden></p>
+
+      <section class="hero-card">
+        <div class="gauge" id="gauge">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-bg" cx="60" cy="60" r="52" />
+            <circle class="ring-fg" id="ring" cx="60" cy="60" r="52" />
+          </svg>
+          <div class="gauge-text">
+            <span id="level">--</span><small>%</small>
+          </div>
         </div>
-        <p id="result" class="result" role="status">点击按钮，让 Rust 后端打个招呼 👋</p>
+        <div class="hero-meta">
+          <div class="status-pill" id="status-pill">
+            <span class="dot"></span>
+            <span id="status">读取中</span>
+          </div>
+          <p class="hero-power" id="power">功率 --</p>
+          <p class="hero-time" id="updated">更新于 --:--:--</p>
+        </div>
+      </section>
+
+      <section class="grid" aria-label="实时参数">
+        <article class="tile" id="tile-temp">
+          <p class="tile-label">电池温度</p>
+          <p class="tile-value"><span>--</span><span class="unit">℃</span></p>
+          <p class="tile-hint" id="temp-hint">来自系统电池广播</p>
+        </article>
+        <article class="tile" id="tile-voltage">
+          <p class="tile-label">电池电压</p>
+          <p class="tile-value"><span>--</span><span class="unit">V</span></p>
+          <p class="tile-hint" id="voltage-hint">-- mV</p>
+        </article>
+        <article class="tile" id="tile-current">
+          <p class="tile-label">瞬时电流</p>
+          <p class="tile-value"><span>--</span><span class="unit">mA</span></p>
+          <p class="tile-hint" id="current-hint">平均 --</p>
+        </article>
+        <article class="tile" id="tile-power">
+          <p class="tile-label" id="power-label">估算功率</p>
+          <p class="tile-value"><span>--</span><span class="unit">W</span></p>
+          <p class="tile-hint">电流 × 电压</p>
+        </article>
       </section>
 
       <section class="card">
-        <p class="label">前端交互</p>
-        <button id="counter" class="btn ghost" type="button">点击次数：0</button>
+        <div class="card-head">
+          <h2>电池健康</h2>
+          <span class="badge" id="health-badge">--</span>
+        </div>
+        <div class="grid grid-inner">
+          <article class="tile tile-flat" id="tile-soh">
+            <p class="tile-label">健康度</p>
+            <p class="tile-value"><span>--</span><span class="unit">%</span></p>
+            <p class="tile-hint">满充容量 / 额定容量</p>
+          </article>
+          <article class="tile tile-flat" id="tile-cycles">
+            <p class="tile-label">充电循环</p>
+            <p class="tile-value"><span>--</span><span class="unit">次</span></p>
+            <p class="tile-hint">系统上报值</p>
+          </article>
+        </div>
+        <p class="note">
+          健康度需 Android 16+ 且厂商 Health HAL 上报；循环次数需 Android 14+ 且厂商上报。
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>详细信息</h2>
+        </div>
+        <dl class="list">
+          <div class="row">
+            <dt>电量计剩余电荷</dt>
+            <dd id="charge-counter">--</dd>
+          </div>
+          <div class="row">
+            <dt>剩余能量</dt>
+            <dd id="energy">--</dd>
+          </div>
+          <div class="row">
+            <dt>平均电流</dt>
+            <dd id="current-avg">--</dd>
+          </div>
+          <div class="row">
+            <dt>预计充满还需</dt>
+            <dd id="charge-time">--</dd>
+          </div>
+          <div class="row">
+            <dt>充电来源</dt>
+            <dd id="plugged">--</dd>
+          </div>
+          <div class="row">
+            <dt>电池技术</dt>
+            <dd id="technology">--</dd>
+          </div>
+          <div class="row">
+            <dt>电池在位</dt>
+            <dd id="present">--</dd>
+          </div>
+          <div class="row">
+            <dt>Android 版本</dt>
+            <dd id="android">--</dd>
+          </div>
+          <div class="row">
+            <dt>系统版本</dt>
+            <dd id="build">--</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="card tip-card">
+        <div class="card-head">
+          <h2>红米 / 小米补充查看</h2>
+        </div>
+        <p class="tip-text">
+          系统隐藏页可查看健康度与循环：打开拨号盘输入
+          <code>*#*#6485#*#*</code>，重点看 <code>MF_05</code>（当前容量）÷
+          <code>MF_06</code>（出厂容量），以及 <code>MF_02</code>（循环次数）。
+        </p>
+        <p class="tip-text muted">第三方应用无法直接跳转或读取该页面，数据仅供参考。</p>
       </section>
 
       <footer class="footer">
-        <span id="env">检测运行环境…</span>
+        <span>数据来源：Android BatteryManager</span>
+        <span id="footer-device">--</span>
       </footer>
     </main>
 

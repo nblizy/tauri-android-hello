@@ -1,0 +1,3 @@
+[default]
+description = "Default permissions for the battery info plugin"
+permissions = ["allow-get-info"]
