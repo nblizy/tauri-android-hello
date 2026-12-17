@@ -55,7 +55,7 @@ Workflow 做了什么：
 | --- | --- |
 | Setup Node.js 22 / Rust stable | Rust 只添加 `aarch64-linux-android` 目标，并缓存 Cargo 依赖 |
 | Setup Java 17 | Tauri v2 的 Android 模板使用 AGP 9.x，需要 JDK 17+ |
-| Setup Android SDK | 安装 `platforms;android-37.0`、`build-tools;37.0.0`、`ndk;27.2.12479018`（与 Tauri 2.13 生成的模板 `compileSdk = 37` 匹配） |
+| Android SDK / NDK | 复用 runner 预装的 SDK 命令行工具，安装 `platforms;android-37.0`、`build-tools;37.0.0`、`ndk;27.2.12479018`（与 Tauri 2.13 生成的模板 `compileSdk = 37` 匹配） |
 | `npm ci` + `tauri android init --ci` | 在 CI 中生成 `src-tauri/gen/android` 工程 |
 | 生成 debug keystore | 保证 Gradle debug 签名可用 |
 | `tauri android build --apk --debug --target aarch64` | 只编 arm64 单架构，速度快；产物在 `src-tauri/gen/android/app/build/outputs/apk/` |
