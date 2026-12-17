@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="theme-color" content="#0b1220" />
+    <title>Tauri Hello</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="hero">
+        <div class="logo" aria-hidden="true">T</div>
+        <h1>Tauri Hello</h1>
+        <p class="tagline">Tauri v2 · Android 最小示例</p>
+      </header>
+
+      <section class="card">
+        <label class="label" for="name">你的名字</label>
+        <div class="row">
+          <input id="name" type="text" placeholder="例如：Android" autocomplete="off" />
+          <button id="greet" class="btn primary" type="button">调用 Rust</button>
+        </div>
+        <p id="result" class="result" role="status">点击按钮，让 Rust 后端打个招呼 👋</p>
+      </section>
+
+      <section class="card">
+        <p class="label">前端交互</p>
+        <button id="counter" class="btn ghost" type="button">点击次数：0</button>
+      </section>
+
+      <footer class="footer">
+        <span id="env">检测运行环境…</span>
+      </footer>
+    </main>
+
+    <script src="main.js" defer></script>
+  </body>
+</html>

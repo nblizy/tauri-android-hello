@@ -1,0 +1,18 @@
+[package]
+name = "tauri-android-hello"
+version = "0.1.0"
+description = "A minimal Tauri v2 Hello World for Android, built by GitHub Actions"
+authors = ["tauri-android-hello"]
+edition = "2021"
+
+[lib]
+name = "tauri_android_hello_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
