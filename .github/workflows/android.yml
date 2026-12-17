@@ -72,6 +72,7 @@ jobs:
           beforeSettings { settings ->
               settings.pluginManagement.repositories {
                   maven { url mirror }
+                  gradlePluginPortal()
               }
           }
 
