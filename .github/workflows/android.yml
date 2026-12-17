@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 45
     env:
       NDK_VERSION: 27.2.12479018
+      BUILD_TOOLS_VERSION: 37.0.0
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -52,7 +53,7 @@ jobs:
           SDKMGR="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
           [ -x "$SDKMGR" ] || SDKMGR="$(command -v sdkmanager)"
           yes | "$SDKMGR" --licenses > /dev/null || true
-          "$SDKMGR" --install "platforms;android-37.0" "build-tools;37.0.0" "ndk;${NDK_VERSION}" > /dev/null
+          "$SDKMGR" --install "platforms;android-37.0" "build-tools;${BUILD_TOOLS_VERSION}" "ndk;${NDK_VERSION}" > /dev/null
           {
             echo "ANDROID_HOME=$SDK_ROOT"
             echo "ANDROID_SDK_ROOT=$SDK_ROOT"
@@ -91,7 +92,8 @@ jobs:
       - name: Init Android project
         run: npm run android:init
 
-      - name: Create debug keystore
+      # 生成用于签名的 keystore（默认是 debug keystore，仅用于测试分发）
+      - name: Create signing keystore
         run: |
           mkdir -p ~/.android
           if [ ! -f ~/.android/debug.keystore ]; then
@@ -102,7 +104,8 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
-      - name: Build debug APK (arm64)
+      # Release 构建默认产出未签名的 APK，随后由 apksigner 签名
+      - name: Build release APK (arm64)
         run: |
           for attempt in 1 2 3; do
             if npm run android:build; then
@@ -113,10 +116,26 @@ jobs:
           done
           exit 1
 
+      - name: Sign release APK
+        run: |
+          APK_DIR=src-tauri/gen/android/app/build/outputs/apk/universal/release
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/${BUILD_TOOLS_VERSION}"
+          "$BUILD_TOOLS/zipalign" -f -p 4 \
+            "$APK_DIR/app-universal-release-unsigned.apk" \
+            "$RUNNER_TEMP/app-aligned.apk"
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks ~/.android/debug.keystore \
+            --ks-pass pass:android --key-pass pass:android \
+            --ks-key-alias androiddebugkey \
+            --out "$APK_DIR/app-universal-release.apk" \
+            "$RUNNER_TEMP/app-aligned.apk"
+          "$BUILD_TOOLS/apksigner" verify "$APK_DIR/app-universal-release.apk"
+          ls -lh "$APK_DIR/app-universal-release.apk"
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
         with:
-          name: tauri-android-hello-debug-apk
-          path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          name: tauri-android-hello-apk
+          path: src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk
           if-no-files-found: error
           retention-days: 30
