@@ -73,7 +73,7 @@
         <article class="tile" id="tile-power">
           <p class="tile-label" id="power-label">估算功率</p>
           <p class="tile-value"><span>--</span><span class="unit">W</span></p>
-          <p class="tile-hint">电流 × 电压</p>
+          <p class="tile-hint">电池端 电流 × 电压</p>
         </article>
       </section>
 
@@ -141,6 +141,19 @@
             <dd id="build">--</dd>
           </div>
         </dl>
+      </section>
+
+      <section class="card tip-card">
+        <div class="card-head">
+          <h2>为什么和系统的 90W 不一样？</h2>
+        </div>
+        <p class="tip-text">
+          状态栏、充电动画或弹窗里的 <code>90W</code> 是手机与充电器握手后的<b>最大快充档位</b>，不是实时功率。
+          本页显示的是<b>电池侧</b>实时功率 = 电池电流 × 电池电压：充电器输出约 18–20V 的高压，需经电荷泵降压后才进入电芯，中间有转换损耗。
+        </p>
+        <p class="tip-text muted">
+          另外，电量越高（如 90% 以上）、温度越高，系统会主动降低充电功率，接近满电时电池侧通常只剩几瓦，因此与 90W 差距明显是正常的。
+        </p>
       </section>
 
       <section class="card tip-card">

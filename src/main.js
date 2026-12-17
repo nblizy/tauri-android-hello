@@ -100,11 +100,12 @@ function render(info) {
   setTile("tile-voltage", voltage.text, !voltage.ok);
   setText("voltage-hint", voltage.ok ? `${info.voltageMv} mV` : "该机型未提供");
 
-  // 电流
-  const current = fmt(info.currentNowMa, 0);
+  // 电流（不同机型符号约定不同：小米充电时 current_now 可能为负，这里统一显示绝对值）
+  const currentAbs = isNum(info.currentNowMa) ? Math.abs(info.currentNowMa) : null;
+  const current = fmt(currentAbs, 0);
   setTile("tile-current", current.ok ? current.text : fallback("currentNowMa"), !current.ok);
   if (isNum(info.currentAverageMa)) {
-    setText("current-hint", `平均 ${info.currentAverageMa.toFixed(0)} mA`);
+    setText("current-hint", `平均 ${Math.abs(info.currentAverageMa).toFixed(0)} mA`);
   } else {
     setText("current-hint", denied("currentAverageMa") ? "平均电流 需权限" : "平均电流不支持");
   }
@@ -118,7 +119,7 @@ function render(info) {
   setTile("tile-power", power.text, !power.ok);
   $("power-label").textContent = info.isCharging ? "充电功率" : "放电功率";
   $("power").textContent = power.ok
-    ? `${info.isCharging ? "充电中" : "未在充电"} · 约 ${power.text} W`
+    ? `${info.isCharging ? "充电中" : "未在充电"} · 电池侧约 ${power.text} W`
     : `${statusText} · 功率数据不可用`;
 
   // 健康状态枚举
@@ -167,7 +168,7 @@ function render(info) {
   setText(
     "current-avg",
     isNum(info.currentAverageMa)
-      ? `${info.currentAverageMa.toFixed(0)} mA`
+      ? `${Math.abs(info.currentAverageMa).toFixed(0)} mA`
       : fallback("currentAverageMa"),
     !isNum(info.currentAverageMa)
   );
