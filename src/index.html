@@ -86,16 +86,16 @@
           <article class="tile tile-flat" id="tile-soh">
             <p class="tile-label">健康度</p>
             <p class="tile-value"><span>--</span><span class="unit">%</span></p>
-            <p class="tile-hint">满充容量 / 额定容量</p>
+            <p class="tile-hint" id="soh-hint">满充容量 / 额定容量</p>
           </article>
           <article class="tile tile-flat" id="tile-cycles">
             <p class="tile-label">充电循环</p>
             <p class="tile-value"><span>--</span><span class="unit">次</span></p>
-            <p class="tile-hint">系统上报值</p>
+            <p class="tile-hint" id="cycles-hint">系统上报值</p>
           </article>
         </div>
         <p class="note">
-          健康度需 Android 16+ 且厂商 Health HAL 上报；循环次数需 Android 14+ 且厂商上报。
+          健康度需 Android 16+ 且系统开放该属性（否则需系统签名权限）；循环次数需 Android 14+ 且厂商上报。均不可得时会尝试读取内核节点，部分机型支持。
         </p>
       </section>
 

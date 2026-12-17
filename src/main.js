@@ -51,7 +51,21 @@ function fmt(value, digits = 0) {
   return { text: value.toFixed(digits), ok: true };
 }
 
+const RESTRICTED_LABEL = {
+  stateOfHealth: "健康度",
+  currentNowMa: "瞬时电流",
+  currentAverageMa: "平均电流",
+  chargeCounterMah: "电量计剩余电荷",
+  energyMwh: "剩余能量",
+  capacityPercent: "电量百分比",
+  chargeTimeMinutes: "预计充满时间",
+};
+
 function render(info) {
+  const restricted = Array.isArray(info.restricted) ? info.restricted : [];
+  const denied = (name) => restricted.includes(name);
+  const fallback = (name) => (denied(name) ? "需权限" : "不支持");
+
   const level = isNum(info.level) && info.level >= 0 ? Math.min(100, info.level) : null;
   const gauge = $("gauge");
   const ring = $("ring");
@@ -88,11 +102,11 @@ function render(info) {
 
   // 电流
   const current = fmt(info.currentNowMa, 0);
-  setTile("tile-current", current.text, !current.ok);
+  setTile("tile-current", current.ok ? current.text : fallback("currentNowMa"), !current.ok);
   if (isNum(info.currentAverageMa)) {
     setText("current-hint", `平均 ${info.currentAverageMa.toFixed(0)} mA`);
   } else {
-    setText("current-hint", "平均电流不支持");
+    setText("current-hint", denied("currentAverageMa") ? "平均电流 需权限" : "平均电流不支持");
   }
 
   // 功率 = |电流(A)| × 电压(V)
@@ -114,17 +128,28 @@ function render(info) {
 
   // 健康度百分比
   const soh = fmt(info.stateOfHealth, 0);
-  setTile("tile-soh", soh.ok ? soh.text : "不支持", !soh.ok);
+  setTile("tile-soh", soh.ok ? soh.text : fallback("stateOfHealth"), !soh.ok);
+  setText(
+    "soh-hint",
+    soh.ok
+      ? info.stateOfHealthSource === "sysfs"
+        ? "内核节点估算（满充 / 设计）"
+        : "系统上报（满充 / 额定）"
+      : denied("stateOfHealth")
+        ? "系统未对应用开放"
+        : "满充容量 / 额定容量"
+  );
 
   // 循环次数
   const cycles = fmt(info.cycleCount, 0);
   setTile("tile-cycles", cycles.ok ? cycles.text : "不支持", !cycles.ok);
+  setText("cycles-hint", cycles.ok && info.cycleCountSource === "sysfs" ? "内核节点读取" : "系统上报值");
 
   // 明细
   if (isNum(info.chargeCounterMah)) {
     setText("charge-counter", `${info.chargeCounterMah.toFixed(0)} mAh`, false);
   } else {
-    setText("charge-counter", "不支持", true);
+    setText("charge-counter", fallback("chargeCounterMah"), true);
   }
 
   if (isNum(info.energyMwh)) {
@@ -136,12 +161,14 @@ function render(info) {
       false
     );
   } else {
-    setText("energy", "不支持", true);
+    setText("energy", fallback("energyMwh"), true);
   }
 
   setText(
     "current-avg",
-    isNum(info.currentAverageMa) ? `${info.currentAverageMa.toFixed(0)} mA` : "不支持",
+    isNum(info.currentAverageMa)
+      ? `${info.currentAverageMa.toFixed(0)} mA`
+      : fallback("currentAverageMa"),
     !isNum(info.currentAverageMa)
   );
 
@@ -152,7 +179,11 @@ function render(info) {
       mins >= 60 ? `${Math.floor(mins / 60)} 小时 ${mins % 60} 分` : `${mins} 分钟`
     );
   } else {
-    setText("charge-time", info.isCharging ? "系统未估算" : "未在充电", true);
+    setText(
+      "charge-time",
+      denied("chargeTimeMinutes") ? "需权限" : info.isCharging ? "系统未估算" : "未在充电",
+      true
+    );
   }
 
   setText("plugged", PLUGGED[info.plugged] ?? "未知", !PLUGGED[info.plugged]);
@@ -189,7 +220,13 @@ async function refresh(showSpinner = true) {
       return;
     }
     const info = await invoke("get_battery_info");
-    setBanner("");
+    const restricted = Array.isArray(info.restricted) ? info.restricted : [];
+    if (restricted.length) {
+      const names = restricted.map((n) => RESTRICTED_LABEL[n] || n).join("、");
+      setBanner(`系统未向应用开放以下字段：${names}；其余信息已正常读取。`);
+    } else {
+      setBanner("");
+    }
     render(info);
   } catch (error) {
     setBanner(`读取电池信息失败：${error}`);
